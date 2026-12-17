@@ -45,8 +45,11 @@ const playUrl = (move, label) =>
 
 /* ------------------------------------------------------------ the page */
 
-const logos = P.PRODUCTS.map((p) => `data:image/png;base64,${readFileSync(`${root}/assets/${p.key}-logo-128.png`).toString('base64')}`)
-save('hero', (t) => S.hero(t, { name: P.NAME, eyebrow: P.EYEBROW, roles: P.ROLES, logos, inner: P.GLOBE_INNER }))
+// A product can bring its own logo per theme, otherwise it has one PNG.
+const logos = (t) => P.PRODUCTS.map((p) => p.logo
+  ? S.dataUri(`${root}/${p.logo[t.name]}`, 'image/jpeg')
+  : S.dataUri(`${root}/assets/${p.key}-logo-128.png`, 'image/png'))
+save('hero', (t) => S.hero(t, { name: P.NAME, eyebrow: P.EYEBROW, roles: P.ROLES, logos: logos(t), inner: P.GLOBE_INNER }))
 save('btn-portfolio', (t) => S.button(t, { label: 'Portfolio', icon: 'globe', w: 162 }))
 save('btn-linkedin', (t) => S.button(t, { label: 'LinkedIn', brand: 'LinkedIn', color: '#0a66c2', w: 152 }))
 save('btn-email', (t) => S.button(t, { label: 'Email', icon: 'mail', w: 130 }))
@@ -135,7 +138,7 @@ md.push(centered(pic('h-products', 'My products', 1200)))
 md.push(`<table><tr>
 ${P.PRODUCTS.map((p) => `<td width="50%" align="center" valign="top">${link(p.url, pic(`product-${p.key}`, p.name, 600))}<br>${link(p.ios, pic(`ios-${p.key}`, `${p.name} on the App Store`, 180))} ${link(p.android, pic(`android-${p.key}`, `${p.name} on Google Play`, 180))}</td>`).join('\n')}
 </tr></table>`)
-md.push(`<sub>Both designed, built, shipped and run by me: product, design, mobile, backend, infrastructure and the AI inside them. Click a card for its website. Owemie and Ömrüm are proprietary; their source is private and their names, logos and design may not be reused without written permission.</sub>`)
+md.push(`<sub>Both designed, built, shipped and run by me: product, design, mobile, backend, infrastructure and the AI inside them.${P.PRODUCTS.map((p) => (p.note ? ` ${p.note}` : '')).join('')} Owemie and Ömrüm are proprietary; their source is private and their names, logos and design may not be reused without written permission.</sub>`)
 
 md.push(centered(pic('h-stack', 'Stack', 1200)))
 md.push(centered(pic('stack', 'TypeScript, Dart, Python, Kotlin, Swift, Flutter, React, Next.js, NestJS, PostgreSQL, Supabase, Ollama, PyTorch, Google Cloud, Docker and more', 1200)))
@@ -171,7 +174,12 @@ if (ranked.length) {
 ${ranked.map(([l, p]) => `<tr><td><a href="https://github.com/${l}"><img src="https://github.com/${l}.png?size=40" width="20" height="20"> @${l}</a></td><td align="center">${p.won}</td><td align="center">${p.lost}</td><td align="center">${p.draw}</td><td align="center">${p.played}</td></tr>`).join('\n')}
 </table>`)
 }
-const feed = state.feed.slice(0, 5)
+// Moves in a row by the same player in the same game are one line.
+const feed = state.feed.reduce((runs, m) => {
+  const last = runs.at(-1)
+  if (last?.login !== m.login || last?.game !== m.game) runs.push(m)
+  return runs
+}, []).slice(0, 5)
 if (feed.length) {
   const names = { connect4: 'Connect Four', ttt: 'Tic-Tac-Toe', rps: 'Rock, Paper, Scissors' }
   md.push(centered(`<sub><b>Latest moves:</b> ${feed.map((m) => `<a href="https://github.com/${m.login}">@${m.login}</a> in ${names[m.game]}`).join(' · ')}</sub>`))
