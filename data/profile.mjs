@@ -40,7 +40,10 @@ export const PRODUCTS = [
     key: 'omrum',
     name: 'Ömrüm',
     lines: ['A private app for two.', 'No signup, one code.'],
-    colors: ['#b07be0', '#f0879f'],
+    colors: ['#f0608f', '#8e7cff'],
+    logo: { dark: 'assets/omrum-logo-160-dark.jpg', light: 'assets/omrum-logo-160-light.jpg' },
+    // Remove this line once 2.0 is in both stores.
+    note: 'The Ömrüm card shows version 2.0, which is in testing on TestFlight now.',
     stack: 'Flutter · NestJS · Realtime · WidgetKit · LiveKit',
     url: 'https://omrum.space',
     site: 'omrum.space',

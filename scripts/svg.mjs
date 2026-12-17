@@ -10,6 +10,7 @@
 // new hashes and a pointless commit.
 
 import { readFileSync } from 'node:fs'
+import { omrumCard } from './omrum.mjs'
 
 export const THEMES = {
   dark: {
@@ -32,7 +33,7 @@ const YEL = '#ffc93c'
 export const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const f = (n) => Number(n.toFixed(2))
-const dataUri = (path, mime) => `data:${mime};base64,${readFileSync(path).toString('base64')}`
+export const dataUri = (path, mime) => `data:${mime};base64,${readFileSync(path).toString('base64')}`
 
 function rng(seed) {
   return () => {
@@ -175,7 +176,12 @@ export function hero(t, { name, eyebrow, roles, logos, inner }) {
   const roleCss = roles.map((_, i) => `.r${i}{animation:role ${cycle}s linear ${i * 3}s infinite;opacity:0}`).join('')
 
   const sats = logos.map((src, i) =>
-    `<g><animateMotion dur="9s" begin="-${f(i * 4.5)}s" repeatCount="indefinite"><mpath href="#orbit"/></animateMotion><circle r="19" fill="${t.panel}" stroke="${t.border}"/><image href="${src}" x="-13" y="-13" width="26" height="26"/></g>`
+    `<g><animateMotion dur="9s" begin="-${f(i * 4.5)}s" repeatCount="indefinite"><mpath href="#orbit"/></animateMotion><g transform="rotate(14)"><circle r="22" fill="${t.panel}" stroke="${t.border}" stroke-width="1.5"/>${
+      // A full picture fills the satellite, a transparent mark sits inside it.
+      src.startsWith('data:image/jpeg')
+        ? `<image href="${src}" x="-21" y="-21" width="42" height="42" clip-path="url(#sat)"/>`
+        : `<image href="${src}" x="-15" y="-15" width="30" height="30"/>`
+    }</g></g>`
   ).join('')
 
   const style = `
@@ -213,6 +219,7 @@ ${roleCss}
 <defs>
   <clipPath id="card"><rect width="${W}" height="${H}" rx="24"/></clipPath>
   <clipPath id="ball"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath>
+  <clipPath id="sat"><circle r="21"/></clipPath>
   <radialGradient id="g1" cx="76%" cy="44%" r="45%"><stop offset="0" stop-color="${t.accent}" stop-opacity=".3"/><stop offset="1" stop-color="${t.accent}" stop-opacity="0"/></radialGradient>
   <radialGradient id="g2" cx="8%" cy="0%" r="55%"><stop offset="0" stop-color="${t.accent}" stop-opacity=".12"/><stop offset="1" stop-color="${t.accent}" stop-opacity="0"/></radialGradient>
   <linearGradient id="floorFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.bg}" stop-opacity="1"/><stop offset=".55" stop-color="${t.bg}" stop-opacity="0"/></linearGradient>
@@ -338,6 +345,8 @@ const brackets = (t, x, y, w, h, s, color) => {
 
 /** A product card: logo, pitch, live badge, site, and the app in a phone. */
 export function productCard(t, p, root) {
+  // Ömrüm draws its own sky and its own phone.
+  if (p.key === 'omrum') return omrumCard(t, p, { wrap, esc, rng, logo: dataUri(`${root}/${p.logo[t.name]}`, 'image/jpeg') })
   const W = 600, H = 340
   const logo = dataUri(`${root}/assets/${p.key}-logo-128.png`, 'image/png')
   const shot = dataUri(`${root}/assets/shots/${p.key}.jpg`, 'image/jpeg')
