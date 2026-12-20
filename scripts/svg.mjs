@@ -11,6 +11,7 @@
 
 import { readFileSync } from 'node:fs'
 import { omrumCard } from './omrum.mjs'
+import { owemieCard } from './owemie.mjs'
 
 export const THEMES = {
   dark: {
@@ -27,15 +28,13 @@ export const THEMES = {
 
 const SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
 const MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace"
-const RED = '#ff4d6d'
-const YEL = '#ffc93c'
 
 export const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const f = (n) => Number(n.toFixed(2))
 export const dataUri = (path, mime) => `data:${mime};base64,${readFileSync(path).toString('base64')}`
 
-function rng(seed) {
+export function rng(seed) {
   return () => {
     seed |= 0; seed = (seed + 0x6d2b79f5) | 0
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
@@ -44,7 +43,7 @@ function rng(seed) {
   }
 }
 
-const wrap = (w, h, body, style = '') =>
+export const wrap = (w, h, body, style = '') =>
   `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img">
 <style>
 text{font-family:${SANS}}
@@ -62,24 +61,18 @@ ${body}
 export const ICON = {
   phone: 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M11 18.5h2',
   layers: 'M12 2.5 2.5 7.5 12 12.5l9.5-5z M2.5 12 12 17l9.5-5 M2.5 16.5 12 21.5l9.5-5',
-  gamepad: 'M7.5 6h9a5 5 0 0 1 4.9 4l1 5.2a3 3 0 0 1-5 2.8L15.5 16h-7l-1.9 2a3 3 0 0 1-5-2.8l1-5.2A5 5 0 0 1 7.5 6z M7 10v4 M5 12h4 M15.5 11.5h.01 M18 13.5h.01',
   trophy: 'M7 3h10v6a5 5 0 0 1-10 0z M7 5H4a3 3 0 0 0 3 4 M17 5h3a3 3 0 0 1-3 4 M12 14v4 M8 21h8 M9.5 18h5v3h-5z',
   city: 'M3 21h18 M5 21V9l5-3v15 M10 21V4l9 4v13 M13.5 9.5h2 M13.5 13h2 M13.5 16.5h2 M7 12h.01 M7 15.5h.01',
   calendar: 'M4 5h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z M8 3v4 M16 3v4 M3 10h18 M8 14h3 M8 17.5h6',
   rocket: 'M12 15l-3-3c1.6-4.6 4.6-8 10-9.5.5 5.4-3 8.4-7 10.5z M9 12H5l2.5-3.5H11 M12 15v4l3.5-2.5V13 M6.5 17.5c-1 .8-1.5 3-1.5 3s2.2-.5 3-1.5a1.4 1.4 0 0 0-1.5-1.5z',
   users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1 M16 3.5a4 4 0 0 1 0 7.5 M19 14.5a5.5 5.5 0 0 1 3 5V21',
-  crown: 'M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z M5 19h14',
-  bot: 'M5 9h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z M12 5v4 M12 3.5h.01 M8.5 14h.01 M15.5 14h.01 M9.5 17.5h5',
   zap: 'M13 2 4 14h7l-1 8 9-12h-7z',
   award: 'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12z M8.5 14l-1.5 8 5-3 5 3-1.5-8',
   globe: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M2 12h20 M12 2a15 15 0 0 1 0 20 M12 2a15 15 0 0 0 0 20',
   mail: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z M3.5 6.5 12 13l8.5-6.5',
-  rock: 'M6.5 8 11 4.5l6 1.5 3.5 6-2.5 7H8.5L3.5 15z M11 4.5 12.5 11l5.5 1 M12.5 11 8.5 19',
-  paper: 'M6 2.5h8.5L19 7v13.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-17a1 1 0 0 1 1-1z M14 2.5V7.5h5 M8.5 12h7 M8.5 15.5h7 M8.5 19h4',
-  scissors: 'M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M20 4 8.1 15.9 M14.5 14.5 20 20 M8.1 8.1 12 12',
 }
 
-const strokeIcon = (d, color, size, x, y, sw = 1.8) =>
+export const strokeIcon = (d, color, size, x, y, sw = 1.8) =>
   `<g transform="translate(${f(x)} ${f(y)}) scale(${f(size / 24)})"><path d="${d}" fill="none" stroke="${color}" stroke-width="${f((sw * 24) / size)}" stroke-linecap="round" stroke-linejoin="round"/></g>`
 
 const BRANDS = JSON.parse(readFileSync(new URL('./icons.json', import.meta.url)))
@@ -336,7 +329,7 @@ ${mark}
 }
 
 // L-shaped corner marks, like crop marks on a print.
-const brackets = (t, x, y, w, h, s, color) => {
+export const brackets = (t, x, y, w, h, s, color) => {
   const c = color || t.accent2
   return `<path d="M${x + 1} ${y + s}V${y + 1}H${x + s} M${x + w - s} ${y + 1}H${x + w - 1}V${y + s} M${x + w - 1} ${y + h - s}V${y + h - 1}H${x + w - s} M${x + s} ${y + h - 1}H${x + 1}V${y + h - s}" fill="none" stroke="${c}" stroke-width="1.6"/>`
 }
@@ -347,6 +340,7 @@ const brackets = (t, x, y, w, h, s, color) => {
 export function productCard(t, p, root) {
   // Ömrüm draws its own sky and its own phone.
   if (p.key === 'omrum') return omrumCard(t, p, { wrap, esc, rng, logo: dataUri(`${root}/${p.logo[t.name]}`, 'image/jpeg') })
+  if (p.key === 'owemie') return owemieCard(t, p, { wrap, esc, rng, logo: dataUri(`${root}/assets/owemie-logo-128.png`, 'image/png') })
   const W = 600, H = 340
   const logo = dataUri(`${root}/assets/${p.key}-logo-128.png`, 'image/png')
   const shot = dataUri(`${root}/assets/shots/${p.key}.jpg`, 'image/jpeg')
@@ -482,171 +476,6 @@ export function stack(t, rows, labels) {
   const shine = `<defs><linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="${t.text}" stop-opacity="0"/><stop offset=".5" stop-color="${t.text}" stop-opacity=".07"/><stop offset="1" stop-color="${t.text}" stop-opacity="0"/></linearGradient></defs>
 <g class="sweep"><rect x="-260" y="0" width="200" height="${H}" fill="url(#sh)" transform="skewX(-12)"/></g>`
   return wrap(W, H, body.join('\n') + '\n' + shine, style)
-}
-
-/* ---------------------------------------------------------------- arcade */
-
-/** Title strip above each game: name, status line, and who is who. */
-export function gameBar(t, { title, status, legend, w = 600 }) {
-  const W = w, H = legend ? 96 : 74
-  const body = `
-<text x="${W / 2}" y="32" text-anchor="middle" font-size="24" font-weight="800" letter-spacing="-.4" fill="${t.text}">${esc(title)}</text>
-<text x="${W / 2}" y="58" text-anchor="middle" font-size="14" fill="${t.muted}">${esc(status)}</text>
-${legend ? `<g transform="translate(${W / 2} 86)" font-size="12" class="mono" fill="${t.dim}">${legend}</g>` : ''}
-`
-  return wrap(W, H, body)
-}
-
-export const c4Legend = () =>
-  `<circle cx="-86" cy="-4" r="6" fill="${RED}"/><text x="-74" y="0">YOU</text><circle cx="6" cy="-4" r="6" fill="${YEL}"/><text x="18" y="0">MY BOT</text>`
-export const tttLegend = (t) =>
-  `<text x="-86" y="0" fill="${t.accent2}" font-weight="800">X</text><text x="-72" y="0">YOU</text><text x="6" y="0" fill="${YEL}" font-weight="800">O</text><text x="20" y="0">MY BOT</text>`
-
-/**
- * One clickable column of the Connect Four board. Seven of these sit side by
- * side in the README, each wrapped in its own link, so a visitor clicks the
- * board itself to drop a disc. Discs sit behind a board with holes cut out of
- * it, so the newest disc visibly drops down through its column.
- */
-export function c4Column(t, board, c, { lastMove = [] } = {}) {
-  const cell = 50, rows = 6, cap = 40
-  const W = cell, H = cap + rows * cell + 8
-  const discs = []
-  const holes = []
-  for (let r = 0; r < rows; r++) {
-    const y = cap + r * cell + cell / 2
-    holes.push(`<circle cx="${cell / 2}" cy="${y}" r="19" fill="#000"/>`)
-    const v = board[r][c]
-    if (!v) continue
-    const li = lastMove.findIndex((m) => m.r === r && m.c === c)
-    const drop = li >= 0 ? ` class="drop" style="--d:${-(r + 1) * cell - 10}px;animation-delay:${li * 0.9}s"` : ''
-    discs.push(`<g${drop}><circle cx="${cell / 2}" cy="${y}" r="20" fill="${v === 1 ? RED : YEL}"/><circle cx="${cell / 2}" cy="${y}" r="13" fill="none" stroke="#000" stroke-opacity=".15" stroke-width="2.5"/></g>`)
-  }
-  const full = board[0][c] !== 0
-  const style = `
-.drop{animation:drop .75s cubic-bezier(.45,0,.75,1.25) both}
-@keyframes drop{from{transform:translateY(var(--d))}to{transform:none}}
-.bob{animation:bob 1.6s ease-in-out ${f(c * 0.12)}s infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
-`
-  // Only the outer columns get rounded corners, so seven images read as one board.
-  const bx = c === 0 ? 0 : -30
-  const bw = c === 0 || c === 6 ? cell + 30 : cell + 60
-  const body = `
-<defs>
-  <linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.board[0]}"/><stop offset="1" stop-color="${t.board[1]}"/></linearGradient>
-  <clipPath id="frame"><rect x="${bx}" y="${cap}" width="${bw}" height="${rows * cell + 8}" rx="16"/></clipPath>
-  <mask id="holes"><rect x="0" y="0" width="${W}" height="${H}" fill="#fff"/>${holes.join('')}</mask>
-</defs>
-<g class="bob" opacity="${full ? '.25' : '1'}">
-  <rect x="7" y="6" width="36" height="26" rx="9" fill="${t.panel}" stroke="${t.border}"/>
-  <path d="M19 15l6 6 6-6" fill="none" stroke="${full ? t.dim : RED}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g clip-path="url(#frame)">
-  <rect x="0" y="${cap}" width="${W}" height="${rows * cell + 8}" fill="${t.hole}"/>
-  ${discs.join('')}
-  <rect x="0" y="${cap}" width="${W}" height="${rows * cell + 8}" fill="url(#bd)" mask="url(#holes)"/>
-</g>
-`
-  return wrap(W, H, body, style)
-}
-
-/** The whole Connect Four board in one image, for replies and the last game. */
-export function c4Board(t, board, { title, sub, win } = {}) {
-  const cell = 56, bx = 24, by = title ? 74 : 16
-  const W = bx * 2 + 7 * cell, H = by + 6 * cell + 24
-  const holes = [], discs = []
-  for (let r = 0; r < 6; r++) for (let c = 0; c < 7; c++) {
-    const x = bx + c * cell + cell / 2, y = by + r * cell + cell / 2
-    holes.push(`<circle cx="${x}" cy="${y}" r="22" fill="#000"/>`)
-    const v = board[r][c]
-    if (v) discs.push(`<circle cx="${x}" cy="${y}" r="23" fill="${v === 1 ? RED : YEL}"/>`)
-  }
-  const line = win && win.length
-    ? `<polyline points="${win.map(([r, c]) => `${bx + c * cell + cell / 2},${by + r * cell + cell / 2}`).join(' ')}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-opacity=".9"/>`
-    : ''
-  const body = `
-<defs><linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.board[0]}"/><stop offset="1" stop-color="${t.board[1]}"/></linearGradient>
-<mask id="holes"><rect x="${bx}" y="${by}" width="${7 * cell}" height="${6 * cell}" rx="16" fill="#fff"/>${holes.join('')}</mask></defs>
-${title ? `<text x="${W / 2}" y="32" text-anchor="middle" font-size="20" font-weight="800" fill="${t.text}">${esc(title)}</text><text x="${W / 2}" y="56" text-anchor="middle" font-size="13" fill="${t.muted}">${esc(sub || '')}</text>` : ''}
-<rect x="${bx}" y="${by}" width="${7 * cell}" height="${6 * cell}" rx="16" fill="${t.hole}"/>
-${discs.join('')}
-<rect x="${bx}" y="${by}" width="${7 * cell}" height="${6 * cell}" rx="16" fill="url(#bd)" mask="url(#holes)"/>
-${line}
-`
-  return wrap(W, H, body)
-}
-
-const X_MARK = (s, color, fresh) =>
-  `<path d="M${s * 0.3} ${s * 0.3} L${s * 0.7} ${s * 0.7} M${s * 0.7} ${s * 0.3} L${s * 0.3} ${s * 0.7}" stroke="${color}" stroke-width="${f(s * 0.09)}" stroke-linecap="round" fill="none"${fresh ? ' pathLength="1" stroke-dasharray="1" class="ink"' : ''}/>`
-const O_MARK = (s, color, fresh) =>
-  `<circle cx="${s / 2}" cy="${s / 2}" r="${f(s * 0.22)}" stroke="${color}" stroke-width="${f(s * 0.09)}" fill="none"${fresh ? ' pathLength="1" stroke-dasharray="1" class="ink"' : ''}/>`
-
-/** One clickable square of the Tic-Tac-Toe board. */
-export function tttCell(t, v, { fresh = false, delay = 0 } = {}) {
-  const s = 104
-  const style = `
-.ink{animation:ink .5s ease-out ${delay}s both}
-@keyframes ink{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-.empty{animation:breathe 2.6s ease-in-out infinite}
-@keyframes breathe{0%,100%{opacity:.25}50%{opacity:.7}}
-`
-  const mark = v === 1 ? X_MARK(s, t.accent2, fresh) : v === 2 ? O_MARK(s, YEL, fresh) : `<circle cx="${s / 2}" cy="${s / 2}" r="4" fill="${t.dim}" class="empty"/>`
-  const body = `<rect x="4" y="4" width="${s - 8}" height="${s - 8}" rx="6" fill="${t.panel}"/>${brackets(t, 4, 4, s - 8, s - 8, 12, t.dim)}${mark}`
-  return wrap(s, s, body, style)
-}
-
-/** The whole Tic-Tac-Toe board in one image, for replies and the last game. */
-export function tttBoard(t, board, { title, sub, win } = {}) {
-  const s = 92, top = title ? 70 : 10, W = s * 3 + 20, H = top + s * 3 + 10
-  const cells = board.map((v, i) => {
-    const x = 10 + (i % 3) * s, y = top + Math.floor(i / 3) * s
-    const w = win && win.includes(i)
-    const mark = v === 1 ? X_MARK(s, t.accent2) : v === 2 ? O_MARK(s, YEL) : ''
-    return `<g transform="translate(${x} ${y})"><rect x="3" y="3" width="${s - 6}" height="${s - 6}" rx="14" fill="${w ? t.panel2 : t.panel}" stroke="${w ? t.accent2 : t.border}" stroke-width="${w ? 2.5 : 1}"/>${mark}</g>`
-  }).join('')
-  const head = title ? `<text x="${W / 2}" y="30" text-anchor="middle" font-size="20" font-weight="800" fill="${t.text}">${esc(title)}</text><text x="${W / 2}" y="52" text-anchor="middle" font-size="13" fill="${t.muted}">${esc(sub || '')}</text>` : ''
-  return wrap(W, H, head + cells)
-}
-
-/** Rock, paper or scissors: a big clickable tile. */
-export function rpsButton(t, throwName, i) {
-  const S = 150
-  const style = `
-.hand{animation:hand 2.4s ease-in-out ${f(i * 0.25)}s infinite;transform-box:fill-box;transform-origin:center}
-@keyframes hand{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(6deg) translateY(-4px)}}
-`
-  const body = `
-<rect x="4" y="4" width="${S - 8}" height="${S - 8}" rx="6" fill="${t.panel}"/>
-${brackets(t, 4, 4, S - 8, S - 8, 16)}
-<g class="hand">${strokeIcon(ICON[throwName], t.accent2, 56, 47, 26, 1.8)}</g>
-<text x="${S / 2}" y="118" text-anchor="middle" font-size="14" font-weight="800" letter-spacing="2" fill="${t.text}">${throwName.toUpperCase()}</text>
-`
-  return wrap(S, S, body, style)
-}
-
-/** The last rock-paper-scissors round, and what the bot has learned. */
-export function rpsLast(t, g) {
-  const W = 600, H = 150
-  const l = g.last
-  const verdict = !l ? 'No rounds yet. Throw first.'
-    : l.result === 'human' ? `@${l.login} beat the bot`
-      : l.result === 'bot' ? `The bot beat @${l.login}` : `@${l.login} drew with the bot`
-  const fav = ['rock', 'paper', 'scissors'].reduce((a, b) => ((g.throws[b] || 0) > (g.throws[a] || 0) ? b : a))
-  const tx = l ? 262 : 36
-  const chip = (x, name, color, label) => `<g transform="translate(${x} 22)">
-  <rect width="78" height="78" rx="18" fill="${color}" fill-opacity=".12" stroke="${color}" stroke-opacity=".45"/>
-  ${strokeIcon(ICON[name], color, 44, 17, 17, 1.8)}
-  <text x="39" y="100" text-anchor="middle" class="mono" font-size="10.5" letter-spacing="1.5" fill="${t.muted}">${label}</text>
-</g>`
-  const body = `
-<rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="20" fill="${t.panel}" stroke="${t.border}"/>
-${l ? `${chip(32, l.you, t.accent2, 'VISITOR')}<text x="129" y="68" text-anchor="middle" font-size="14" font-weight="800" fill="${t.dim}">VS</text>${chip(148, l.bot, YEL, 'MY BOT')}` : ''}
-<text x="${tx}" y="56" font-size="19" font-weight="800" fill="${t.text}">${esc(verdict)}</text>
-<text x="${tx}" y="84" font-size="14" fill="${t.muted}">Humans ${g.results.human} · Bot ${g.results.bot} · Draws ${g.results.draw}</text>
-<text x="${tx}" y="114" class="mono" font-size="11" letter-spacing="1" fill="${t.dim}">${g.rounds >= 3 ? `CROWD FAVOURITE: ${fav.toUpperCase()}. THE BOT KNOWS.` : 'THE BOT LEARNS FROM EVERY THROW.'}</text>
-`
-  return wrap(W, H, body)
 }
 
 /* ---------------------------------------------------------- achievements */

@@ -13,7 +13,7 @@ on:
 permissions:
   contents: write
 
-# Shared with the game so two runs never race to push.
+# One write at a time, so two runs never race to push.
 concurrency:
   group: profile-write
   cancel-in-progress: false
