@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, unlink
 import { createHash } from 'node:crypto'
 import * as S from './svg.mjs'
 import * as P from '../data/profile.mjs'
-import { reel, pipeline } from './pro.mjs'
+import { orbit, pipeline } from './pro.mjs'
 
 const root = new URL('..', import.meta.url).pathname.replace(/\/$/, '')
 const out = `${root}/generated`
@@ -54,8 +54,8 @@ for (const p of P.PRODUCTS) {
   save(`ios-${p.key}`, (t) => S.button(t, { label: 'App Store', brand: 'AppStore', color: p.colors[0], w: 180 }))
   save(`android-${p.key}`, (t) => S.button(t, { label: 'Google Play', brand: 'GooglePlay', color: p.colors[0], w: 180 }))
 }
-save('h-reel', (t) => S.header(t, '02', 'Inside the apps', 'Real screens from the builds that are live in the stores.'))
-save('reel', (t) => reel(t, P.REEL, root, P.REEL_APPS))
+save('h-reel', (t) => S.header(t, '02', 'Inside the apps', 'Real screens from the current builds, in orbit around each app.'))
+save('reel', (t) => orbit(t, P.ORBIT, root))
 save('h-ship', (t) => S.header(t, '03', 'How I ship', 'One person, the whole line: from the first frame to growth.'))
 save('ship', (t) => pipeline(t, P.SHIP))
 save('h-stack', (t) => S.header(t, '04', 'Stack', 'What I ship with, every day.'))
@@ -93,7 +93,7 @@ ${P.PRODUCTS.map((p) => `<td width="50%" align="center" valign="top">${link(p.ur
 md.push(`<sub>Both designed, built, shipped and run by me: product, design, mobile, backend, infrastructure and the AI inside them.${P.PRODUCTS.map((p) => (p.note ? ` ${p.note}` : '')).join('')} Owemie and Ömrüm are proprietary; their source is private and their names, logos and design may not be reused without written permission.</sub>`)
 
 md.push(centered(pic('h-reel', 'Inside the apps', 1200)))
-md.push(centered(pic('reel', 'Real screens from Owemie and Ömrüm scrolling past: home, person, new record, chat, drawing together, reminders, moments, statement, games, rewards and pet', 1200)))
+md.push(centered(pic('reel', 'Real screens from Owemie and Ömrüm 2.0 turning in a 3D orbit around each logo', 1200)))
 
 md.push(centered(pic('h-ship', 'How I ship', 1200)))
 md.push(centered(pic('ship', P.SHIP.map((s) => `${s.title}: ${s.items.join(', ')}`).join('. '), 1200)))
