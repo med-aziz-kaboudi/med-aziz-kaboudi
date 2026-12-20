@@ -52,6 +52,35 @@ export const PRODUCTS = [
   },
 ]
 
+// Section 02: real screens from the store builds, in the order they scroll by.
+export const REEL_APPS = {
+  owemie: { name: 'Owemie', color: '#22c55e' },
+  omrum: { name: 'Ömrüm', color: '#f0608f' },
+}
+export const REEL = [
+  { app: 'owemie', label: 'Home', file: 'assets/reel/owemie-home.jpg' },
+  { app: 'omrum', label: 'Home', file: 'assets/reel/omrum-home.jpg' },
+  { app: 'owemie', label: 'Person', file: 'assets/reel/owemie-person.jpg' },
+  { app: 'omrum', label: 'Chat', file: 'assets/reel/omrum-chat.jpg' },
+  { app: 'owemie', label: 'New record', file: 'assets/reel/owemie-record.jpg' },
+  { app: 'omrum', label: 'Draw together', file: 'assets/reel/omrum-draw.jpg' },
+  { app: 'owemie', label: 'Reminders', file: 'assets/reel/owemie-reminders.jpg' },
+  { app: 'omrum', label: 'Moments', file: 'assets/reel/omrum-moments.jpg' },
+  { app: 'owemie', label: 'Statement', file: 'assets/reel/owemie-statement.jpg' },
+  { app: 'omrum', label: 'Games', file: 'assets/reel/omrum-games.jpg' },
+  { app: 'owemie', label: 'Rewards', file: 'assets/reel/owemie-rewards.jpg' },
+  { app: 'omrum', label: 'Pet', file: 'assets/reel/omrum-pet.jpg' },
+]
+
+// Section 03: the line every product goes through. Keep each item short (about 25 characters).
+export const SHIP = [
+  { icon: 'design', title: 'Design', note: 'Before any code', color: '#a371f7', items: ['Figma screens and flows', 'One design system per app', 'Prototype, test, cut'] },
+  { icon: 'build', title: 'Build', note: 'Mobile to database', color: '#2f81f7', items: ['Flutter, iOS + Android', 'NestJS APIs, PostgreSQL', 'Realtime, widgets, AI'] },
+  { icon: 'ship', title: 'Ship', note: 'Into both stores', color: '#39c5cf', items: ['App Store + Google Play', 'Forced update gate', 'Canary deploys, Cloud Run'] },
+  { icon: 'run', title: 'Run', note: 'Kept alive, kept safe', color: '#3fb950', items: ['Encrypted backups, 6 h', 'Abuse and attack guards', 'Admin panels, live logs'] },
+  { icon: 'grow', title: 'Grow', note: 'Users, not vanity', color: '#f0883e', items: ['Instagram ads, own funnel', 'Web + store analytics', 'Support inbox, AI drafts'] },
+]
+
 export const STATS = [
   { value: '2', label: 'APPS LIVE IN STORES', icon: 'phone' },
   { value: '6', label: 'YEARS BUILDING', icon: 'calendar' },
