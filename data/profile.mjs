@@ -60,7 +60,7 @@ export const ORBIT = [
   },
   {
     name: 'Ömrüm', tag: '2.0 · IN TESTING', colors: ['#f0608f', '#8e7cff'], logo: 'assets/omrum-logo-160-dark.jpg',
-    shots: ['home', 'surprise', 'chat', 'pet', 'days', 'moments', 'books'].map((s) => `assets/reel/omrum-${s}.jpg`),
+    shots: ['pet', 'draw', 'care', 'books', 'days', 'premium'].map((s) => `assets/reel/omrum-${s}.jpg`),
   },
 ]
 
