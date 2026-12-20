@@ -56,11 +56,13 @@ export const PRODUCTS = [
 export const ORBIT = [
   {
     name: 'Owemie', tag: '1.6.1 · LIVE', colors: ['#4ade80', '#2f9fe0'], logo: 'assets/owemie-logo-128.png',
-    shots: ['home', 'person', 'record', 'reminders', 'statement', 'rewards', 'pro'].map((s) => `assets/reel/owemie-${s}.jpg`),
+    // Core screens only: no pricing, no Pro features.
+    shots: ['home', 'person', 'record', 'reminders'].map((s) => `assets/reel/owemie-${s}.jpg`),
   },
   {
     name: 'Ömrüm', tag: '2.0 · IN TESTING', colors: ['#f0608f', '#8e7cff'], logo: 'assets/omrum-logo-160-dark.jpg',
-    shots: ['pet', 'draw', 'care', 'books', 'days', 'premium'].map((s) => `assets/reel/omrum-${s}.jpg`),
+    // A look at the surface only, never the full feature list.
+    shots: ['pet', 'draw', 'days', 'books'].map((s) => `assets/reel/omrum-${s}.jpg`),
   },
 ]
 
