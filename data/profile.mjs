@@ -52,24 +52,16 @@ export const PRODUCTS = [
   },
 ]
 
-// Section 02: real screens from the store builds, in the order they scroll by.
-export const REEL_APPS = {
-  owemie: { name: 'Owemie', color: '#22c55e' },
-  omrum: { name: 'Ömrüm', color: '#f0608f' },
-}
-export const REEL = [
-  { app: 'owemie', label: 'Home', file: 'assets/reel/owemie-home.jpg' },
-  { app: 'omrum', label: 'Home', file: 'assets/reel/omrum-home.jpg' },
-  { app: 'owemie', label: 'Person', file: 'assets/reel/owemie-person.jpg' },
-  { app: 'omrum', label: 'Chat', file: 'assets/reel/omrum-chat.jpg' },
-  { app: 'owemie', label: 'New record', file: 'assets/reel/owemie-record.jpg' },
-  { app: 'omrum', label: 'Draw together', file: 'assets/reel/omrum-draw.jpg' },
-  { app: 'owemie', label: 'Reminders', file: 'assets/reel/owemie-reminders.jpg' },
-  { app: 'omrum', label: 'Moments', file: 'assets/reel/omrum-moments.jpg' },
-  { app: 'owemie', label: 'Statement', file: 'assets/reel/owemie-statement.jpg' },
-  { app: 'omrum', label: 'Games', file: 'assets/reel/omrum-games.jpg' },
-  { app: 'owemie', label: 'Rewards', file: 'assets/reel/owemie-rewards.jpg' },
-  { app: 'omrum', label: 'Pet', file: 'assets/reel/omrum-pet.jpg' },
+// Section 02: real screens from the current builds, riding an orbit per app.
+export const ORBIT = [
+  {
+    name: 'Owemie', tag: '1.6.1 · LIVE', colors: ['#4ade80', '#2f9fe0'], logo: 'assets/owemie-logo-128.png',
+    shots: ['home', 'person', 'record', 'reminders', 'statement', 'rewards', 'pro'].map((s) => `assets/reel/owemie-${s}.jpg`),
+  },
+  {
+    name: 'Ömrüm', tag: '2.0 · IN TESTING', colors: ['#f0608f', '#8e7cff'], logo: 'assets/omrum-logo-160-dark.jpg',
+    shots: ['home', 'surprise', 'chat', 'pet', 'days', 'moments', 'books'].map((s) => `assets/reel/omrum-${s}.jpg`),
+  },
 ]
 
 // Section 03: the line every product goes through. Keep each item short (about 25 characters).

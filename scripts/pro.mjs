@@ -9,63 +9,121 @@ import { wrap, esc, brackets, strokeIcon } from './svg.mjs'
 const f = (n) => Number(n.toFixed(2))
 const jpg = (path) => `data:image/jpeg;base64,${readFileSync(path).toString('base64')}`
 
-/* ------------------------------------------------------------ the reel */
+/* ------------------------------------------------------- the orbit */
+
+const mime = (p) => (p.endsWith('.png') ? 'image/png' : 'image/jpeg')
+const uri = (path) => `data:${mime(path)};base64,${readFileSync(path).toString('base64')}`
+
+// Depth bands by angle from the front (degrees). Each is narrower than the
+// gap between two phones, so inside one band no two phones ever overlap and
+// drawing the bands back to front gives the right stacking at every moment.
+const BANDS = [[0, 25], [25, 60], [60, 95], [95, 130], [130, 181]]
 
 /**
- * Real screens from the store builds, in phones that drift past like a
- * camera dolly. Each phone also breathes on its own phase, the edges fade
- * out, and a viewfinder marks the middle of the frame.
+ * Two stages, one per app. Real screens ride an orbit around the app's logo:
+ * the front phone is full size and lit, the far side shrinks into fog, so it
+ * reads as a turning 3D carousel. SVG has no z-index, so every phone exists
+ * once per depth band and only the copy in its current band is visible.
  */
-export function reel(t, shots, root, apps) {
-  const W = 1200, H = 470
-  const pw = 172, ph = 358, sw = 160, sh = 333, gap = 36, pitch = pw + gap
-  const strip = shots.length * pitch
-  const top = 48
-  const phones = shots.map((s, i) => {
-    const x = i * pitch, a = apps[s.app]
-    return `<g transform="translate(${x} ${top})"><g class="bob" style="animation-delay:-${f((i * 1.3) % 6)}s">
-<rect x="-2" y="4" width="${pw}" height="${ph}" rx="28" fill="#000" fill-opacity="${t.name === 'dark' ? 0.45 : 0.12}"/>
-<rect width="${pw}" height="${ph}" rx="28" fill="url(#bezel)"/><rect x="1.5" y="1.5" width="${pw - 3}" height="${ph - 3}" rx="26.5" fill="#07090d"/>
-<use href="#img${i}" x="6" y="12.5"/>
-<rect x="${pw / 2 - 22}" y="17" width="44" height="12" rx="6" fill="#07090d"/>
-<circle cx="18" cy="${ph + 22}" r="4" fill="${a.color}"/>
-<text x="28" y="${ph + 26.5}" font-size="13" font-weight="750" fill="${t.text}">${esc(a.name)}</text>
-<text x="${28 + a.name.length * 8.2}" y="${ph + 26.5}" class="mono" font-size="11.5" fill="${t.muted}">· ${esc(s.label)}</text>
-</g></g>`
-  }).join('')
+export function orbit(t, stages, root) {
+  const W = 1200, H = 540, dark = t.name === 'dark'
+  const sw = 160, sh = 334, pw = 174, ph = 362
+  const T = 42 // seconds per turn
+  const R = 196, LIFT = 40
+  const steps = 72
+  const pose = (deg) => {
+    const a = (deg * Math.PI) / 180, c = Math.cos(a)
+    return { x: f(R * Math.sin(a)), y: f(LIFT * c), s: f(0.42 + 0.58 * ((c + 1) / 2)), fog: f(((1 - c) / 2) * (dark ? 0.62 : 0.5)) }
+  }
+  const kf = []
+  const orb = [], fog = []
+  for (let i = 0; i <= steps; i++) {
+    const p = pose((360 * i) / steps), pc = f((i / steps) * 100)
+    orb.push(`${pc}%{transform:translate(${p.x}px,${p.y}px) scale(${p.s})}`)
+    fog.push(`${pc}%{opacity:${p.fog}}`)
+  }
+  kf.push(`@keyframes orb{${orb.join('')}}`, `@keyframes fog{${fog.join('')}}`)
+  // A band is visible while the angle, or 360 minus it, sits inside it.
+  BANDS.forEach(([lo, hi], b) => {
+    const e = 0.01, P = (d) => f((d / 360) * 100)
+    const seg = []
+    if (lo === 0) seg.push(`0%,${P(hi) - e}%{opacity:1}${P(hi)}%,${P(360 - hi)}%{opacity:0}${f(P(360 - hi) + e)}%,100%{opacity:1}`)
+    else seg.push(`0%,${f(P(lo) - e)}%{opacity:0}${P(lo)}%,${f(P(Math.min(hi, 180)) - e)}%{opacity:1}${P(Math.min(hi, 180))}%,${f(P(360 - Math.min(hi, 180)) - e)}%{opacity:${hi > 180 ? 1 : 0}}${P(360 - Math.min(hi, 180))}%,${f(P(360 - lo))}%{opacity:1}${f(P(360 - lo) + e)}%,100%{opacity:0}`)
+    kf.push(`@keyframes b${b}{${seg.join('')}}`)
+  })
 
-  // Images are defined once and referenced, so the doubled strip costs nothing.
-  const defs = shots.map((s, i) => `<image id="img${i}" width="${sw}" height="${sh}" href="${jpg(`${root}/${s.file}`)}" clip-path="url(#iclip)" preserveAspectRatio="xMidYMin slice"/>`).join('')
-
-  const cx = W / 2
-  const style = `
-.track{animation:track ${shots.length * 4.2}s linear infinite}
-@keyframes track{to{transform:translateX(-${strip}px)}}
-.bob{animation:bob 6s ease-in-out infinite alternate}
-@keyframes bob{from{transform:translateY(6px)}to{transform:translateY(-6px)}}
-.rec{animation:rec 1.4s steps(1) infinite}
-@keyframes rec{50%{opacity:.15}}
-.scan{animation:scan 4.5s cubic-bezier(.6,0,.4,1) infinite}
-@keyframes scan{from{transform:translateY(0);opacity:0}15%,85%{opacity:.8}to{transform:translateY(${ph - 10}px);opacity:0}}
-`
-  const body = `
+  const defs = []
+  const body = []
+  stages.forEach((st, si) => {
+    const cx = si * 600 + 300, cy = 236
+    const n = st.shots.length
+    st.shots.forEach((s, k) => {
+      defs.push(`<g id="p${si}_${k}"><rect x="${-pw / 2}" y="${-ph / 2}" width="${pw}" height="${ph}" rx="28" fill="url(#bezel)"/><rect x="${-pw / 2 + 1.4}" y="${-ph / 2 + 1.4}" width="${pw - 2.8}" height="${ph - 2.8}" rx="26.6" fill="#05070b"/><image x="${-sw / 2}" y="${-sh / 2}" width="${sw}" height="${sh}" href="${uri(`${root}/${s}`)}" clip-path="url(#sc)" preserveAspectRatio="xMidYMin slice"/><rect x="-20" y="${-sh / 2 + 6}" width="40" height="12" rx="6" fill="#05070b"/><rect x="${-sw / 2}" y="${-sh / 2}" width="${sw}" height="${sh}" rx="22" fill="url(#gl)"/></g>`)
+    })
+    const copies = (b) => st.shots.map((_, k) => {
+      const d = f((k / n) * T)
+      const del = `animation-delay:-${d}s`
+      return `<g transform="translate(${cx} ${cy})"><g class="orb" style="${del}"><g class="b${b}" style="${del}"><use href="#p${si}_${k}"/><rect class="fog" style="${del}" x="${-pw / 2}" y="${-ph / 2}" width="${pw}" height="${ph}" rx="28" fill="${dark ? '#05070b' : '#eef2f8'}"/></g></g></g>`
+    }).join('')
+    const [c1, c2] = st.colors
+    const floorY = cy + ph / 2 + 50
+    body.push(`
+<g>
+  <g transform="translate(${cx} ${cy - 10}) scale(2.6)"><circle r="100" fill="url(#halo${si})"/></g>
+  <g transform="translate(${cx} ${floorY})">
+    <ellipse rx="250" ry="34" fill="url(#floor${si})"/>
+    <g class="spin"><ellipse rx="230" ry="30" fill="none" stroke="${c1}" stroke-opacity=".45" stroke-dasharray="3 9"/></g>
+    <g class="spin2"><ellipse rx="170" ry="22" fill="none" stroke="${c2}" stroke-opacity=".5" stroke-dasharray="40 14 4 14"/></g>
+    <ellipse rx="110" ry="14" fill="none" stroke="${c1}" stroke-opacity=".35"/>
+  </g>
+  ${copies(4)}${copies(3)}
+  <g transform="translate(${cx} ${cy + LIFT * -0.2})">
+    <line x1="0" y1="0" x2="0" y2="${floorY - cy}" stroke="url(#beam${si})" stroke-width="2"/>
+    <circle r="46" fill="${c1}" fill-opacity=".08" class="pulse"/>
+    <circle r="34" fill="${dark ? '#0b0f16' : '#ffffff'}" stroke="url(#ring${si})" stroke-width="2"/>
+    <image href="${uri(`${root}/${st.logo}`)}" x="-24" y="-24" width="48" height="48" clip-path="url(#lc)"/>
+    <g class="spin3"><circle r="44" fill="none" stroke="url(#ring${si})" stroke-width="1.4" stroke-dasharray="2 6"/></g>
+  </g>
+  ${copies(2)}${copies(1)}${copies(0)}
+  <g transform="translate(${si * 600 + 34} 30)">
+    <circle cx="5" cy="-4" r="4.5" fill="${c1}"/><circle cx="5" cy="-4" r="4.5" fill="${c1}" class="live"/>
+    <text x="18" y="0" class="mono" font-size="12" letter-spacing="2.2" fill="${t.text}">${esc(st.name.toUpperCase())}</text>
+    <text x="${18 + st.name.length * 9.6 + 10}" y="0" class="mono" font-size="12" letter-spacing="1.6" fill="${t.muted}">${esc(st.tag)}</text>
+  </g>
+  <text x="${si * 600 + 566}" y="30" text-anchor="end" class="mono" font-size="11" letter-spacing="1.4" fill="${t.dim}">${String(n).padStart(2, '0')} SCREENS</text>
+</g>
 <defs>
-<clipPath id="iclip"><rect width="${sw}" height="${sh}" rx="22"/></clipPath>
-<linearGradient id="bezel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.name === 'dark' ? '#8592a8' : '#ffffff'}"/><stop offset=".35" stop-color="${t.name === 'dark' ? '#232b38' : '#c9d2de'}"/><stop offset="1" stop-color="${t.name === 'dark' ? '#4a566b' : '#98a6b8'}"/></linearGradient>
-<linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#fff"/><stop offset=".88" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<mask id="edges"><rect width="${W}" height="${H}" fill="url(#fade)"/></mask>
-<radialGradient id="spot" cx="50%" cy="45%" r="45%"><stop offset="0" stop-color="${t.accent}" stop-opacity="${t.name === 'dark' ? 0.18 : 0.08}"/><stop offset="1" stop-color="${t.accent}" stop-opacity="0"/></radialGradient>
-<linearGradient id="beam" x1="0" x2="1"><stop offset="0" stop-color="${t.accent2}" stop-opacity="0"/><stop offset=".5" stop-color="${t.accent2}"/><stop offset="1" stop-color="${t.accent2}" stop-opacity="0"/></linearGradient>
-<g id="strip">${phones}</g>
-${defs}
-</defs>
-<rect width="${W}" height="${H}" fill="url(#spot)"/>
-<g mask="url(#edges)"><g class="track"><use href="#strip"/><use href="#strip" x="${strip}"/></g></g>
-${brackets(t, cx - pw / 2 - 16, top - 14, pw + 32, ph + 28, 16, t.accent2)}
-<g transform="translate(${cx - pw / 2 - 12} ${top})"><rect class="scan" x="0" y="0" width="${pw + 24}" height="2" fill="url(#beam)"/></g>
-<g transform="translate(${cx - 50} 8)"><circle cx="5" cy="5" r="4.5" fill="#ff4d6d" class="rec"/><text x="16" y="9.5" class="mono" font-size="11" letter-spacing="1.6" fill="${t.muted}">LIVE BUILDS</text></g>
+<radialGradient id="halo${si}"><stop offset="0" stop-color="${c1}" stop-opacity="${dark ? 0.2 : 0.12}"/><stop offset=".5" stop-color="${c2}" stop-opacity="${dark ? 0.08 : 0.05}"/><stop offset="1" stop-color="${c2}" stop-opacity="0"/></radialGradient>
+<radialGradient id="floor${si}"><stop offset="0" stop-color="${c1}" stop-opacity="${dark ? 0.28 : 0.16}"/><stop offset="1" stop-color="${c2}" stop-opacity="0"/></radialGradient>
+<linearGradient id="ring${si}" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
+<linearGradient id="beam${si}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${floorY - cy}"><stop offset="0" stop-color="${c1}" stop-opacity=".7"/><stop offset="1" stop-color="${c2}" stop-opacity="0"/></linearGradient>
+</defs>`)
+  })
+
+  const style = `
+.orb{animation:orb ${T}s linear infinite}
+.fog{animation:fog ${T}s linear infinite}
+${BANDS.map((_, b) => `.b${b}{animation:b${b} ${T}s linear infinite}`).join('\n')}
+${kf.join('\n')}
+.spin{animation:spin 30s linear infinite}.spin2{animation:spin 18s linear infinite reverse}.spin3{animation:spin 12s linear infinite}
+@keyframes spin{to{stroke-dashoffset:-240}}
+.pulse{animation:pulse 2.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{from{transform:scale(.7);opacity:.9}to{transform:scale(1.5);opacity:0}}
+.live{animation:live 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes live{from{transform:scale(1);opacity:.7}to{transform:scale(2.6);opacity:0}}
 `
-  return wrap(W, H, body, style)
+  const svg = `
+<defs>
+<clipPath id="sc"><rect x="${-sw / 2}" y="${-sh / 2}" width="${sw}" height="${sh}" rx="22"/></clipPath>
+<clipPath id="lc"><rect x="-24" y="-24" width="48" height="48" rx="12"/></clipPath>
+<linearGradient id="bezel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${dark ? '#9aa6bb' : '#ffffff'}"/><stop offset=".35" stop-color="${dark ? '#252d3a' : '#cfd7e2'}"/><stop offset="1" stop-color="${dark ? '#56627a' : '#9aa8bb'}"/></linearGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/></linearGradient>
+${defs.join('\n')}
+</defs>
+<line x1="600" y1="20" x2="600" y2="${H - 20}" stroke="${t.border}" stroke-dasharray="2 6"/>
+${body.join('\n')}
+`
+  return wrap(W, H, svg, style)
 }
 
 /* -------------------------------------------------------- the line */
