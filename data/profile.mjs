@@ -43,7 +43,6 @@ export const PRODUCTS = [
     colors: ['#f0608f', '#8e7cff'],
     logo: { dark: 'assets/omrum-logo-160-dark.jpg', light: 'assets/omrum-logo-160-light.jpg' },
     // Remove this line once 2.0 is in both stores.
-    note: 'The Ömrüm card shows version 2.0, which is in testing on TestFlight now.',
     stack: 'Flutter · NestJS · Realtime · WidgetKit · LiveKit',
     url: 'https://omrum.space',
     site: 'omrum.space',
@@ -60,7 +59,7 @@ export const ORBIT = [
     shots: ['home', 'person', 'record', 'reminders'].map((s) => `assets/reel/owemie-${s}.jpg`),
   },
   {
-    name: 'Ömrüm', tag: '2.0 · IN TESTING', colors: ['#f0608f', '#8e7cff'], logo: 'assets/omrum-logo-160-dark.jpg',
+    name: 'Ömrüm', tag: '2.0 · LIVE', colors: ['#f0608f', '#8e7cff'], logo: 'assets/omrum-logo-160-dark.jpg',
     // A look at the surface only, never the full feature list.
     shots: ['pet', 'draw', 'days', 'books'].map((s) => `assets/reel/omrum-${s}.jpg`),
   },
