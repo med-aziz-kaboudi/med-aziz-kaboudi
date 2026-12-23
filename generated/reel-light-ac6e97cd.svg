@@ -94,7 +94,7 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Hel
   <g transform="translate(634 30)">
     <circle cx="5" cy="-4" r="4.5" fill="#f0608f"/><circle cx="5" cy="-4" r="4.5" fill="#f0608f" class="live"/>
     <text x="18" y="0" class="mono" font-size="12" letter-spacing="2.2" fill="#1f2328">ÖMRÜM</text>
-    <text x="76" y="0" class="mono" font-size="12" letter-spacing="1.6" fill="#59636e">2.0 · IN TESTING</text>
+    <text x="76" y="0" class="mono" font-size="12" letter-spacing="1.6" fill="#59636e">2.0 · LIVE</text>
   </g>
   <text x="1166" y="30" text-anchor="end" class="mono" font-size="11" letter-spacing="1.4" fill="#818b98">04 SCREENS</text>
 </g>
